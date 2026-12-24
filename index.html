@@ -10,6 +10,63 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{height:60px;background:var(--green);color:white;display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:3}header strong{font-size:19px}header span{opacity:.85;font-size:13px}.layout{display:flex;height:calc(100dvh - 60px);min-height:0}aside{width:220px;padding:18px 12px;background:var(--panel);border-right:1px solid var(--line);flex-shrink:0}nav button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:11px 13px;border-radius:9px;margin:3px 0;cursor:pointer;font:inherit}nav button.active,nav button:hover{background:var(--soft);color:var(--green);font-weight:650}main{padding:22px 26px;max-width:1150px;width:100%;margin:0 auto;min-width:0;min-height:0;height:100%;}h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 22px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{background:var(--soft);border-radius:12px;padding:16px}.stat b{font-size:27px;display:block;color:var(--green)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--text)}button.primary{background:var(--green);border-color:var(--green);color:white}button.danger{color:var(--danger)}button.small{font-size:13px;padding:5px 9px}.list{display:grid;gap:9px}.page-app{display:flex;flex-direction:column;height:100%;min-height:0}.page-head{flex:0 0 auto}.list-pane{flex:1 1 auto;min-height:90px;overflow-y:auto;padding:0 4px 14px}.composer{flex:0 0 auto;max-height:43%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;box-shadow:0 -5px 18px #00000010;position:relative;z-index:2}.composer h2{margin-bottom:8px}.composer .panel{margin:0;padding:0;border:0}.entry-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}.entry-wrap .entry{border:0;border-radius:0}.entry-select{width:auto;flex:0 0 auto}.inline-edit{padding:0 12px 12px;background:var(--soft)}.inline-edit .panel{margin:0}.inline-edit .panel h2{font-size:16px}.bulkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 12px}.bulkbar select{width:auto;min-width:160px}.bulk-move{padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}.entry-main{display:flex;align-items:center;gap:10px;min-width:0}.entry-main>div{min-width:0}.entry-main b{overflow-wrap:anywhere}.entry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.entry .meta{color:var(--muted);font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{color:var(--muted);padding:20px;text-align:center}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.formgrid .full{grid-column:1/-1}.hidden{display:none!important}.tree{padding-left:19px;border-left:2px solid var(--line);margin:8px 0 8px 5px}.treeitem{padding:5px 0}.checkrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)}.checkrow input{width:auto}.pill{font-size:12px;background:var(--soft);color:var(--green);border-radius:20px;padding:2px 8px}.topright{margin-left:auto}footer{font-size:12px;color:var(--muted);padding:12px 0}
 @media(max-width:700px){.layout{display:block;height:calc(100dvh - 60px)}aside{width:100%;height:58px;border-right:0;border-bottom:1px solid var(--line);padding:5px 8px}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;margin:0;padding:8px 10px}main{height:calc(100% - 58px);padding:10px 12px}.formgrid{grid-template-columns:1fr}.composer{max-height:46%;padding:10px 12px}header{padding:0 15px}.entry{align-items:flex-start}.actions{flex-shrink:0}}
+
+/* Smartphone layout refinements */
+.plan-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:8px 0}
+.plan-choice{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);margin:0;min-width:0}
+.plan-choice input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--green)}
+@media(max-width:700px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  header{height:56px;min-height:56px;padding:0 9px;gap:6px;white-space:nowrap}
+  header strong{font-size:17px}
+  header span:first-of-type{display:none}
+  header #syncStatus{font-size:10px!important;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+  header button{padding:6px 8px;font-size:12px;min-height:36px}
+  header #accountBtn{margin-left:auto}
+  .layout{height:calc(100dvh - 56px);display:flex;flex-direction:column;min-height:0}
+  aside{width:100%;height:52px;min-height:52px;flex:0 0 52px;padding:4px 6px;border-right:0;border-bottom:1px solid var(--line)}
+  nav{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  nav button{flex:0 0 auto;min-height:40px;padding:7px 11px;font-size:13px;white-space:nowrap}
+  main{height:auto;flex:1 1 auto;min-height:0;width:100%;padding:10px 10px calc(12px + env(safe-area-inset-bottom));overflow:hidden}
+  .page-app{height:100%;min-height:0}
+  h1{font-size:22px}
+  .sub{font-size:13px;margin-bottom:12px}
+  .panel{padding:12px;border-radius:11px;margin-bottom:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:11px}
+  .stat b{font-size:23px}
+  .toolbar,.bulkbar{gap:7px}
+  button,.btn{min-height:40px;padding:8px 10px}
+  button.small{min-height:34px}
+  input,select,textarea{font-size:16px;min-height:42px}
+  textarea{min-height:82px}
+  .formgrid{grid-template-columns:minmax(0,1fr);gap:0}
+  .formgrid .full{grid-column:auto}
+  .list-pane{min-height:80px;padding:0 1px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .composer{max-height:48%;padding:10px 11px calc(10px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+  .entry{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:11px}
+  .entry-main{align-items:flex-start}
+  .actions{display:flex;flex-wrap:wrap;gap:6px}
+  .actions button{flex:1 1 auto}
+  .bulkbar select{width:100%;min-width:0}
+  .bulkbar>*{max-width:100%}
+  .bulk-move{padding:10px}
+  .tree{padding-left:12px;margin-left:3px}
+  .checkrow{align-items:flex-start;gap:9px;padding:10px 2px}
+  .checkrow input{width:21px;height:21px;flex:0 0 auto;margin-top:1px}
+  .plan-choices{grid-template-columns:1fr;gap:7px}
+  .plan-choice{min-height:44px;padding:10px}
+  #authPanel{margin:12px!important;width:calc(100% - 24px)}
+}
+@media(max-width:380px){
+  header{gap:4px;padding:0 6px}
+  header strong{font-size:16px}
+  header #syncStatus{max-width:62px}
+  header button{padding:5px 6px;font-size:11px}
+  main{padding-left:8px;padding-right:8px}
+  .grid{gap:6px}
+}
+
 </style></head>
 <body>
 <header><strong>MONOcheck</strong><span>持ち物・収納管理</span><span id="syncStatus" style="font-size:12px">未接続</span><button id="accountBtn" class="small">ログイン</button><button id="theme" class="topright small">🌙 / ☀</button></header>
@@ -205,7 +262,7 @@ function render(){
   selectedIds=new Set();
   out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">一覧から複数選択して、一括操作することもできます。</p></div><div class="list-pane">${bulkBar()}${rows(page)}</div><div class="composer">${addEditForm(page,{},'newForm',false)}</div></div>`;
  }else if(page==='packing'){
-  out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">予定ごとの準備状況を確認します。</p></div><div class="list-pane"><section class="panel"><label>確認する予定（複数選択できます）</label><select id="planSelect" multiple size="${Math.min(Math.max(db.plans.length,3),6)}" aria-describedby="planSelectHint">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)} ${p.date?'('+esc(p.date)+')':''}</option>`).join('')}</select><small id="planSelectHint" class="meta">Ctrlキー（Macは⌘キー）を押しながらクリックすると複数選択できます。</small></section><div id="packingList"></div></div></div>`;
+  out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">予定ごとの準備状況を確認します。</p></div><div class="list-pane"><section class="panel"><label>確認する予定（複数選択できます）</label><div id="planChoices" class="plan-choices">${db.plans.map(p=>`<label class="plan-choice"><input type="checkbox" value="${p.id}"><span>${esc(p.name)} ${p.date?'('+esc(p.date)+')':''}</span></label>`).join('')}</div><small id="planSelectHint" class="meta">確認したい予定にチェックを入れてください。複数選択できます。</small></section><div id="packingList"></div></div></div>`;
  }
  $('#app').innerHTML=out;
  if(['items','containers','locations','plans'].includes(page)){
@@ -243,7 +300,7 @@ function render(){
   const bulkForm=$('#bulkMoveForm');if(bulkForm)bulkForm.onsubmit=handleBulkMove;
   updateBulkBar();
  }
- if(page==='packing'){$('#planSelect').onchange=renderPacking}
+ if(page==='packing'){$('#planChoices').onchange=renderPacking}
 }
 function deleteRecords(kind,ids){
  const set=new Set(ids);
@@ -300,8 +357,8 @@ function handleEntrySubmit(e){
  save();render();
 }
 function renderPacking(){
- const select=$('#planSelect'),host=$('#packingList');
- const ids=[...select.selectedOptions].map(o=>o.value);
+ const host=$('#packingList');
+ const ids=[...document.querySelectorAll('#planChoices input:checked')].map(o=>o.value);
  if(!ids.length){host.innerHTML='';return}
  const plans=ids.map(id=>db.plans.find(p=>p.id===id)).filter(Boolean);
  if(!plans.length){host.innerHTML='';return}
