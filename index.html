@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONOcheck - 持ち物管理</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f6f3;--panel:#fff;--text:#25312b;--muted:#6c7971;--line:#dce4dd;--green:#28734e;--soft:#e7f1e9;--danger:#b43d3d}
+.dark{--bg:#151b18;--panel:#202a24;--text:#edf4ef;--muted:#aab8af;--line:#39463e;--green:#78c596;--soft:#293d30;--danger:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:60px;background:var(--green);color:white;display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:3}header strong{font-size:19px}header span{opacity:.85;font-size:13px}.layout{display:flex;height:calc(100dvh - 60px);min-height:0}aside{width:220px;padding:18px 12px;background:var(--panel);border-right:1px solid var(--line);flex-shrink:0}nav button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:11px 13px;border-radius:9px;margin:3px 0;cursor:pointer;font:inherit}nav button.active,nav button:hover{background:var(--soft);color:var(--green);font-weight:650}main{padding:22px 26px;max-width:1150px;width:100%;margin:0 auto;min-width:0;min-height:0;height:100%;}h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 22px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{background:var(--soft);border-radius:12px;padding:16px}.stat b{font-size:27px;display:block;color:var(--green)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--text)}button.primary{background:var(--green);border-color:var(--green);color:white}button.danger{color:var(--danger)}button.small{font-size:13px;padding:5px 9px}.list{display:grid;gap:9px}.page-app{display:flex;flex-direction:column;height:100%;min-height:0}.page-head{flex:0 0 auto}.list-pane{flex:1 1 auto;min-height:90px;overflow-y:auto;padding:0 4px 14px}.composer{flex:0 0 auto;max-height:43%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;box-shadow:0 -5px 18px #00000010;position:relative;z-index:2}.composer h2{margin-bottom:8px}.composer .panel{margin:0;padding:0;border:0}.entry-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}.entry-wrap .entry{border:0;border-radius:0}.entry-select{width:auto;flex:0 0 auto}.inline-edit{padding:0 12px 12px;background:var(--soft)}.inline-edit .panel{margin:0}.inline-edit .panel h2{font-size:16px}.bulkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 12px}.bulkbar select{width:auto;min-width:160px}.bulk-move{padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}.entry-main{display:flex;align-items:center;gap:10px;min-width:0}.entry-main>div{min-width:0}.entry-main b{overflow-wrap:anywhere}.entry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.entry .meta{color:var(--muted);font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{color:var(--muted);padding:20px;text-align:center}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.formgrid .full{grid-column:1/-1}.hidden{display:none!important}.tree{padding-left:19px;border-left:2px solid var(--line);margin:8px 0 8px 5px}.treeitem{padding:5px 0}.checkrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)}.checkrow input{width:auto}.pill{font-size:12px;background:var(--soft);color:var(--green);border-radius:20px;padding:2px 8px}.topright{margin-left:auto}footer{font-size:12px;color:var(--muted);padding:12px 0}
+@media(max-width:700px){.layout{display:block;height:calc(100dvh - 60px)}aside{width:100%;height:58px;border-right:0;border-bottom:1px solid var(--line);padding:5px 8px}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;margin:0;padding:8px 10px}main{height:calc(100% - 58px);padding:10px 12px}.formgrid{grid-template-columns:1fr}.composer{max-height:46%;padding:10px 12px}header{padding:0 15px}.entry{align-items:flex-start}.actions{flex-shrink:0}}
+</style></head>
+<body>
+<header><strong>MONOcheck</strong><span>持ち物・収納管理</span><span id="syncStatus" style="font-size:12px">未接続</span><button id="accountBtn" class="small">ログイン</button><button id="theme" class="topright small">🌙 / ☀</button></header>
+<section id="authPanel" class="panel" style="max-width:520px;margin:28px auto;display:none"><h2>MONOcheckにログイン</h2><p class="meta">PC・スマホで同じメールアドレスを使うと、同じデータを同期できます。</p><form id="authForm"><label>メールアドレス</label><input type="email" name="email" required autocomplete="username"><label>パスワード</label><input type="password" name="password" required minlength="6" autocomplete="current-password"><div class="toolbar" style="margin-top:14px"><button class="primary" type="submit">ログイン</button><button type="button" id="signupBtn">新規登録</button></div></form><p id="authMessage" class="meta"></p></section><div class="layout" id="mainLayout"><aside><nav id="nav">
+<button data-page="home" class="active">ホーム</button><button data-page="items">荷物</button><button data-page="containers">収納品</button><button data-page="locations">収納場所</button><button data-page="plans">予定の登録</button><button data-page="packing">持ち物確認</button>
+</nav></aside><main id="app"></main></div>
+<script>
+const KEY='monocheck_luggage_v1';
+const SUPABASE_URL='https://soalibzwgukqquouhijf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_CHXfuYFlkEID2z5ZlQLQfA_j907wigO';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const blank=()=>({items:[],containers:[],locations:[],plans:[],checks:{}});
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch{db=blank()}
+db.checks=db.checks||{};
+let page='home',editing=null,checks=db.checks||{};
+let currentSession=null, cloudRevision=0, syncReady=false, syncRunning=false, syncPending=false, syncBlocked=false, remoteConflict=null, realtimeChannel=null;
+const hasLocalData=()=>['items','containers','locations','plans'].some(k=>(db[k]||[]).length>0);
+function status(msg){const el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
+function showAuth(show,msg=''){document.getElementById('authPanel').style.display=show?'block':'none';document.getElementById('mainLayout').style.display=show?'none':'flex';document.getElementById('authMessage').textContent=msg;}
+function saveWithSync(){db.checks=checks;localStorage.setItem(KEY,JSON.stringify(db));if(currentSession&&syncReady&&!syncBlocked){syncPending=true;runSyncQueue();}}
+function save(){saveWithSync();}
+async function readCloud(){const {data,error}=await supabaseClient.from('monocheck_data').select('data,revision').eq('user_id',currentSession.user.id).maybeSingle();if(error)throw error;return data;}
+async function loadCloud(){
+  syncReady=false;status('クラウド確認中…');
+  try{
+    const row=await readCloud();
+    if(row){
+      const localSnapshot=JSON.stringify(db);
+      const cloudData=row.data||blank();
+      const localHasData=hasLocalData()||Object.keys(db.checks||{}).length>0;
+      const cloudSnapshot=JSON.stringify(cloudData);
+      cloudRevision=Number(row.revision)||1;
+      if(localHasData && localSnapshot!==cloudSnapshot){
+        // Keep the local copy intact and ask before choosing either version.
+        remoteConflict=row;
+        syncBlocked=true;
+        status('ローカルとクラウドの内容が異なります：確認が必要');
+      }else{
+        db=cloudData;
+        db.checks=db.checks||{};
+        checks=db.checks;
+        localStorage.setItem(KEY,JSON.stringify(db));
+      }
+    }
+    else{
+      cloudRevision=0;
+      if(hasLocalData()){
+        const upload=confirm('このアカウントのクラウドにはまだデータがありません。\nこの端末に保存されているデータを、最初のデータとしてクラウドへ登録しますか？\n\n「キャンセル」を選ぶと、この端末のデータはそのまま残し、クラウドには登録しません。');
+        if(upload){syncReady=true;syncPending=true;await runSyncQueue();}
+      }
+    }
+    syncReady=true;status('同期中');
+    subscribeRealtime();
+    if(!syncBlocked)status('同期済み');
+    render();
+    if(syncBlocked && remoteConflict)showConflict();
+  }catch(e){status('接続エラー');alert('クラウドデータを読み込めませんでした。\n'+(e.message||e));}
+}
+async function runSyncQueue(){
+  if(syncRunning||syncBlocked||!currentSession||!syncReady)return;
+  syncRunning=true;
+  try{
+    while(syncPending&&!syncBlocked){
+      syncPending=false;
+      const snapshot=JSON.parse(JSON.stringify(db));
+      const {data,error}=await supabaseClient.rpc('save_monocheck_data',{p_data:snapshot,p_expected_revision:cloudRevision});
+      if(error)throw error;
+      if(!data||data.length===0){
+        const latest=await readCloud();
+        remoteConflict=latest;syncBlocked=true;status('競合：確認が必要');
+        showConflict();
+        break;
+      }
+      cloudRevision=Number(data[0].revision);
+      status('同期済み');
+      if(JSON.stringify(snapshot)!==JSON.stringify(db))syncPending=true;
+    }
+  }catch(e){status('同期エラー');console.error(e);}
+  finally{syncRunning=false;if(syncPending&&!syncBlocked)runSyncQueue();}
+}
+function showConflict(){
+  let box=document.getElementById('conflictBox');
+  if(!box){box=document.createElement('section');box.id='conflictBox';box.className='panel';document.querySelector('main').prepend(box);}
+  box.innerHTML='<b>別の端末でデータが変更されています。</b><p class="meta">勝手に上書きしないよう、同期を一時停止しました。</p><div class="toolbar"><button id="useRemote">クラウドの内容を読み込む</button><button class="primary" id="keepLocal">この端末の内容で上書きする</button></div>';
+  document.getElementById('useRemote').onclick=()=>{if(remoteConflict){db=remoteConflict.data||blank();db.checks=db.checks||{};checks=db.checks;cloudRevision=Number(remoteConflict.revision)||1;localStorage.setItem(KEY,JSON.stringify(db));}syncBlocked=false;remoteConflict=null;box.remove();status('同期済み');render();};
+  document.getElementById('keepLocal').onclick=async()=>{if(!remoteConflict)return;cloudRevision=Number(remoteConflict.revision)||1;syncBlocked=false;remoteConflict=null;box.remove();syncPending=true;await runSyncQueue();};
+}
+function subscribeRealtime(){
+  if(realtimeChannel)supabaseClient.removeChannel(realtimeChannel);
+  realtimeChannel=supabaseClient.channel('monocheck-data-'+currentSession.user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'monocheck_data',filter:'user_id=eq.'+currentSession.user.id},async payload=>{
+      const rev=Number(payload.new.revision)||0;
+      if(rev<=cloudRevision)return;
+      // 自分のRPC更新中は通知を無視し、revision条件付きRPCの結果で競合を判定する。
+      if(syncRunning)return;
+      remoteConflict=payload.new;syncBlocked=true;status('別端末で更新あり');showConflict();
+    }).subscribe();
+}
+async function acceptSession(session){
+  currentSession=session;
+  document.getElementById('accountBtn').textContent='ログアウト';
+  showAuth(false);
+  await loadCloud();
+}
+async function initAuth(){
+  const {data}=await supabaseClient.auth.getSession();
+  if(data.session)await acceptSession(data.session);else{showAuth(true);status('未ログイン');}
+  supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
+    if(session&&!currentSession){setTimeout(()=>acceptSession(session),0);}
+    if(!session&&currentSession){currentSession=null;syncReady=false;syncBlocked=false;status('未ログイン');showAuth(true);}
+  });
+}
+
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nameOf(type,id){return (db[type]||[]).find(x=>x.id===id)?.name||'未設定'}
+function options(arr,selected,includeEmpty=true){return (includeEmpty?'<option value="">選択なし</option>':'')+arr.map(x=>`<option value="${x.id}" ${x.id===selected?'selected':''}>${esc(x.name)}</option>`).join('')}
+function placeText(x){return x.parentId?`収納品：${nameOf('containers',x.parentId)}`:x.locationId?`保管場所：${nameOf('locations',x.locationId)}`:'保管先未設定'}
+function descendantsIds(containerId,seen=new Set()){
+ if(seen.has(containerId))return seen;
+ seen.add(containerId);
+ db.containers.filter(c=>c.parentId===containerId).forEach(c=>descendantsIds(c.id,seen));
+ return seen;
+}
+function addEditForm(kind,x={},formId='editForm',inline=false){
+ const isItem=kind==='items', isContainer=kind==='containers', isLocation=kind==='locations', isPlan=kind==='plans';
+ let title={items:'荷物',containers:'収納品',locations:'収納場所',plans:'予定'}[kind];
+ let blocked=isContainer&&x.id?descendantsIds(x.id):new Set();
+ let parentOptions=db.containers.filter(c=>c.id!==x.id&&!blocked.has(c.id));
+ let html=`<section class="panel"><h2>${x.id?'編集':'新規登録'}：${title}</h2><form id="${formId}" data-kind="${kind}" data-id="${x.id||''}" data-entry-form>
+ <div class="formgrid"><div class="full"><label>名前 *</label><input name="name" required value="${esc(x.name||'')}" placeholder="${isItem?'例：財布':isContainer?'例：通学カバン':isLocation?'例：玄関':'例：大学スクーリング'}"></div>`;
+ if(isItem||isContainer){html+=`<div><label>収納先（収納品）</label><select name="parentId">${options(parentOptions,x.parentId)}</select></div><div><label>保管場所</label><select name="locationId">${options(db.locations,x.locationId)}</select></div><div class="full"><small class="meta">収納先か保管場所のどちらか一方を選択してください。両方未選択でも登録できます。</small></div>`}
+ if(isPlan){html+=`<div class="full"><label>日付</label><input type="date" name="date" value="${esc(x.date||'')}"></div><div class="full"><label>メモ</label><textarea name="memo">${esc(x.memo||'')}</textarea></div><div class="full"><label>予定に含める荷物</label><div class="grid">${db.items.map(it=>`<label><input style="width:auto" type="checkbox" name="itemIds" value="${it.id}" ${(x.itemIds||[]).includes(it.id)?'checked':''}> ${esc(it.name)}</label>`).join('')||'<small>先に荷物を登録してください。</small>'}</div></div><div class="full"><label>予定に含める収納品（中身も自動展開）</label><div class="grid">${db.containers.map(c=>`<label><input style="width:auto" type="checkbox" name="containerIds" value="${c.id}" ${(x.containerIds||[]).includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||'<small>先に収納品を登録してください。</small>'}</div></div>`}
+ html+=`</div><div class="toolbar" style="margin-top:12px;margin-bottom:0"><button class="primary" type="submit">保存</button><button type="button" data-cancel-form>${inline?'編集を閉じる':'入力をクリア'}</button></div></form></section>`;
+ return html;
+}
+function rows(kind){
+ let arr=db[kind];
+ if(!arr.length)return '<div class="empty">まだ登録されていません。</div>';
+ return `<div class="list">${arr.map(x=>{
+  let meta=(kind==='items'||kind==='containers')?placeText(x):kind==='plans'?`${esc(x.date||'日付未設定')} ・ 荷物${(x.itemIds||[]).length}件 / 収納品${(x.containerIds||[]).length}件`:'';
+  let inlineId=`inline-${kind}-${x.id}`;
+  return `<div class="entry-wrap"><div class="entry"><div class="entry-main"><input class="entry-select" type="checkbox" data-select="${x.id}" aria-label="${esc(x.name)}を選択"><div><b>${esc(x.name)}</b><div class="meta">${meta}</div></div></div><div class="actions"><button class="small" data-toggle-edit="${kind}:${x.id}">編集</button><button class="small danger" data-delete="${kind}:${x.id}">削除</button></div></div><div class="inline-edit" id="${inlineId}" hidden>${addEditForm(kind,x,`edit-${kind}-${x.id}`,true)}</div></div>`;
+ }).join('')}</div>`;
+}
+function descendants(containerId,seen=new Set()){
+ if(seen.has(containerId))return {items:[],containers:[]};
+ seen.add(containerId);
+ let items=db.items.filter(i=>i.parentId===containerId&&!i.locationId);
+ let children=db.containers.filter(c=>c.parentId===containerId&&!c.locationId);
+ let allItems=[...items],allContainers=[...children];
+ for(const c of children){let d=descendants(c.id,seen);allItems.push(...d.items);allContainers.push(...d.containers)}
+ return {items:allItems,containers:allContainers};
+}
+function getPlanContents(plan){
+ const itemMap=new Map(),containerMap=new Map(),visited=new Set();
+ for(const id of plan.itemIds||[]){const it=db.items.find(x=>x.id===id);if(it)itemMap.set(it.id,it)}
+ function walk(id){
+  if(visited.has(id))return;visited.add(id);
+  const c=db.containers.find(x=>x.id===id);if(!c)return;containerMap.set(c.id,c);
+  db.items.filter(i=>i.parentId===id&&!i.locationId).forEach(i=>itemMap.set(i.id,i));
+  db.containers.filter(child=>child.parentId===id&&!child.locationId).forEach(child=>walk(child.id));
+ }
+ (plan.containerIds||[]).forEach(walk);
+ return {items:[...itemMap.values()],containers:[...containerMap.values()]};
+}
+let selectedIds=new Set();
+function selectionKind(){return page}
+function bulkBar(){
+ const supported=page==='items'||page==='containers'||page==='locations'||page==='plans';
+ if(!supported)return '';
+ const moveSupported=page==='items'||page==='containers';
+ return `<div class="bulkbar"><span class="meta" id="selectedCount">0件選択中</span><button class="small danger" id="bulkDelete" disabled>選択を一括削除</button>${moveSupported?'<button class="small" id="openBulkMove" disabled>収納先を一括変更</button>':''}<button class="small" id="clearSelection" disabled>選択解除</button></div>${moveSupported?'<div class="bulk-move" id="bulkMovePanel" hidden><b>収納先の一括変更</b><p class="meta">選択した項目すべてを同じ収納先へ移動します。親子関係のある収納品を同時に選択している場合は、階層を崩さないため実行できません。</p><form id="bulkMoveForm"><label>変更先</label><select name="destinationType"><option value="location">収納場所</option><option value="container">収納品の中</option><option value="none">保管先を未設定にする</option></select><div id="bulkDestinationField"><select name="destinationId"><option value="">収納場所を選択</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')+'</select></div><div class="toolbar" style="margin-top:10px;margin-bottom:0"><button class="primary" type="submit">一括変更を実行</button><button type="button" id="cancelBulkMove">キャンセル</button></div></form></div>':''}`;
+}
+function hasSelectedNestedContainers(ids){
+ const chosen=new Set(ids);
+ for(const id of ids){let cur=db.containers.find(c=>c.id===id);let seen=new Set();while(cur&&cur.parentId&&!seen.has(cur.parentId)){if(chosen.has(cur.parentId))return true;seen.add(cur.parentId);cur=db.containers.find(c=>c.id===cur.parentId)}}
+ return false;
+}
+function updateBulkBar(){
+ const count=selectedIds.size, countEl=$('#selectedCount');
+ if(countEl)countEl.textContent=`${count}件選択中`;
+ ['bulkDelete','openBulkMove','clearSelection'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=count===0});
+ const move=$('#openBulkMove');
+ if(move&&page==='containers'&&hasSelectedNestedContainers([...selectedIds])){move.disabled=true;move.title='親子関係のある収納品が同時選択されています'}
+}
+function render(){
+ $('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ let title={home:'ホーム',items:'荷物',containers:'収納品',locations:'収納場所',plans:'予定の登録',packing:'持ち物確認'}[page];
+ let out='';
+ if(page==='home'){
+  out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">荷物・収納品・保管場所・予定をまとめて管理します。</p></div><div class="list-pane"><div class="grid"><div class="stat"><b>${db.items.length}</b>登録した荷物</div><div class="stat"><b>${db.containers.length}</b>収納品</div><div class="stat"><b>${db.locations.length}</b>収納場所</div><div class="stat"><b>${db.plans.length}</b>予定</div></div><section class="panel" style="margin-top:18px"><h2>使い方</h2><p>① 荷物・収納品・収納場所をそれぞれ登録 → ② 収納先を設定 → ③ 予定に荷物や収納品を追加 → ④ 持ち物確認で準備チェック。</p><p class="meta">ログインするとクラウドへ同期されます。ログイン前・オフライン時はこのブラウザ内に保存されます。</p></section></div></div>`;
+ }else if(['items','containers','locations','plans'].includes(page)){
+  selectedIds=new Set();
+  out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">一覧から複数選択して、一括操作することもできます。</p></div><div class="list-pane">${bulkBar()}${rows(page)}</div><div class="composer">${addEditForm(page,{},'newForm',false)}</div></div>`;
+ }else if(page==='packing'){
+  out=`<div class="page-app"><div class="page-head"><h1>${title}</h1><p class="sub">予定ごとの準備状況を確認します。</p></div><div class="list-pane"><section class="panel"><label>確認する予定（複数選択できます）</label><select id="planSelect" multiple size="${Math.min(Math.max(db.plans.length,3),6)}" aria-describedby="planSelectHint">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)} ${p.date?'('+esc(p.date)+')':''}</option>`).join('')}</select><small id="planSelectHint" class="meta">Ctrlキー（Macは⌘キー）を押しながらクリックすると複数選択できます。</small></section><div id="packingList"></div></div></div>`;
+ }
+ $('#app').innerHTML=out;
+ if(['items','containers','locations','plans'].includes(page)){
+  $('#app').querySelectorAll('[data-select]').forEach(el=>el.onchange=()=>{if(el.checked)selectedIds.add(el.dataset.select);else selectedIds.delete(el.dataset.select);updateBulkBar()});
+  $('#app').querySelectorAll('[data-toggle-edit]').forEach(btn=>btn.onclick=()=>{
+   const [kind,id]=btn.dataset.toggleEdit.split(':');
+   const panel=$(`#inline-${kind}-${id}`);
+   const opening=panel.hidden;
+   $('#app').querySelectorAll('.inline-edit').forEach(p=>{p.hidden=true;const toggle=p.previousElementSibling?.querySelector('[data-toggle-edit]');if(toggle)toggle.textContent='編集'});
+   panel.hidden=!opening;
+   btn.textContent=opening?'編集を閉じる':'編集';
+   if(opening)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  $('#app').querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=()=>{
+   const [kind,id]=btn.dataset.delete.split(':');
+   if(confirm('この項目を削除しますか？')){
+    deleteRecords(kind,[id]);save();render();
+   }
+  });
+  $('#app').querySelectorAll('[data-entry-form]').forEach(form=>form.onsubmit=handleEntrySubmit);
+  $('#app').querySelectorAll('[data-cancel-form]').forEach(btn=>btn.onclick=()=>{
+   const form=btn.closest('form');
+   if(form.id==='newForm'){form.reset()}else{const panel=btn.closest('.inline-edit');panel.hidden=true;const toggle=panel.previousElementSibling?.querySelector('[data-toggle-edit]');if(toggle)toggle.textContent='編集'}
+  });
+  const newForm=$('#newForm');if(newForm)newForm.onsubmit=handleEntrySubmit;
+  const bulkDelete=$('#bulkDelete');if(bulkDelete)bulkDelete.onclick=()=>{
+   if(!selectedIds.size)return;
+   if(confirm(`選択した${selectedIds.size}件を削除しますか？`)){deleteRecords(page,[...selectedIds]);save();render()}
+  };
+  const clear=$('#clearSelection');if(clear)clear.onclick=()=>{selectedIds.clear();$('#app').querySelectorAll('[data-select]').forEach(el=>el.checked=false);updateBulkBar()};
+  const openMove=$('#openBulkMove');if(openMove)openMove.onclick=()=>{if(!openMove.disabled)$('#bulkMovePanel').hidden=false};
+  const cancelMove=$('#cancelBulkMove');if(cancelMove)cancelMove.onclick=()=>$('#bulkMovePanel').hidden=true;
+  const typeSelect=$('#bulkMoveForm select[name="destinationType"]');
+  if(typeSelect)typeSelect.onchange=()=>renderBulkDestination(typeSelect.value);
+  const bulkForm=$('#bulkMoveForm');if(bulkForm)bulkForm.onsubmit=handleBulkMove;
+  updateBulkBar();
+ }
+ if(page==='packing'){$('#planSelect').onchange=renderPacking}
+}
+function deleteRecords(kind,ids){
+ const set=new Set(ids);
+ db[kind]=db[kind].filter(x=>!set.has(x.id));
+ if(kind==='containers'){
+  db.items.forEach(x=>{if(set.has(x.parentId)){x.parentId='';x.locationId=''}});
+  db.containers.forEach(x=>{if(set.has(x.parentId)){x.parentId='';x.locationId=''}});
+ }
+ if(kind==='items'){Object.values(checks).forEach(c=>ids.forEach(id=>delete c[id]));}
+}
+function renderBulkDestination(type){
+ const field=$('#bulkDestinationField');if(!field)return;
+ let opts=[];
+ if(type==='location')opts=db.locations.map(x=>({id:x.id,name:x.name}));
+ if(type==='container'){
+  let blocked=new Set();
+  if(page==='containers')for(const id of selectedIds)descendantsIds(id,blocked);
+  selectedIds.forEach(id=>blocked.add(id));
+  opts=db.containers.filter(x=>!blocked.has(x.id)).map(x=>({id:x.id,name:x.name}));
+ }
+ field.innerHTML=type==='none'?'<p class="meta">保管先を未設定にします。</p>':`<select name="destinationId" required><option value="">${type==='location'?'収納場所':'収納品'}を選択</option>${options(opts,'',false)}</select>`;
+}
+function handleBulkMove(e){
+ e.preventDefault();
+ const ids=[...selectedIds],type=e.currentTarget.elements.destinationType.value,id=e.currentTarget.elements.destinationId?.value||'';
+ if(!ids.length)return;
+ if(type!=='none'&&!id){alert('変更先を選択してください。');return}
+ if(page==='containers'&&hasSelectedNestedContainers(ids)){alert('親子関係のある収納品を同時に移動すると階層が崩れるため、この操作はできません。');return}
+ const targetName=type==='none'?'保管先未設定':nameOf(type==='location'?'locations':'containers',id);
+ if(!confirm(`${ids.length}件の収納先を「${targetName}」に変更しますか？`))return;
+ const arr=db[page];
+ for(const obj of arr.filter(x=>selectedIds.has(x.id))){
+  obj.parentId=type==='container'?id:'';
+  obj.locationId=type==='location'?id:'';
+ }
+ save();render();
+}
+function handleEntrySubmit(e){
+ e.preventDefault();
+ let f=e.currentTarget,k=f.dataset.kind,id=f.dataset.id,fd=new FormData(f);
+ const old=(db[k]||[]).find(x=>x.id===id);
+ let obj={...(old||{}),id:id||crypto.randomUUID(),name:String(fd.get('name')||'').trim()};
+ if(k==='items'||k==='containers'){
+  obj.parentId=fd.get('parentId')||'';
+  obj.locationId=obj.parentId?'':(fd.get('locationId')||'');
+  if(k==='containers'&&obj.parentId){
+   let blocked=descendantsIds(obj.id);
+   if(blocked.has(obj.parentId)){alert('自分自身または自分の下にある収納品は収納先に指定できません。');return}
+  }
+ }
+ if(k==='plans'){obj.date=fd.get('date')||'';obj.memo=fd.get('memo')||'';obj.itemIds=fd.getAll('itemIds');obj.containerIds=fd.getAll('containerIds')}
+ let arr=db[k],idx=arr.findIndex(x=>x.id===id);
+ if(idx>=0)arr[idx]=obj;else arr.push(obj);
+ save();render();
+}
+function renderPacking(){
+ const select=$('#planSelect'),host=$('#packingList');
+ const ids=[...select.selectedOptions].map(o=>o.value);
+ if(!ids.length){host.innerHTML='';return}
+ const plans=ids.map(id=>db.plans.find(p=>p.id===id)).filter(Boolean);
+ if(!plans.length){host.innerHTML='';return}
+ const itemMap=new Map(),containerMap=new Map(),itemPlanMap=new Map();
+ plans.forEach(plan=>{
+  const contents=getPlanContents(plan);
+  contents.items.forEach(it=>{itemMap.set(it.id,it);if(!itemPlanMap.has(it.id))itemPlanMap.set(it.id,[]);itemPlanMap.get(it.id).push(plan.id)});
+  contents.containers.forEach(c=>containerMap.set(c.id,c));
+ });
+ const items=[...itemMap.values()],containers=[...containerMap.values()];
+ const planNames=plans.map(p=>esc(p.name)).join('、');
+ host.innerHTML=`<section class="panel"><h2>選択した予定の持ち物</h2><p>${planNames}</p><p class="meta">荷物 ${items.length}件 / 収納品 ${containers.length}件（重複はまとめて表示）</p>${containers.length?'<h3>収納品</h3>'+containers.map(c=>`<div class="checkrow"><span class="pill">収納品</span>${esc(c.name)}</div>`).join(''):''}<h3 style="margin-top:18px">準備チェック</h3>${items.length?items.map(it=>{const relevantIds=itemPlanMap.get(it.id)||[];const allChecked=relevantIds.length>0&&relevantIds.every(pid=>!!(checks[pid]||{})[it.id]);return `<label class="checkrow"><input type="checkbox" data-check="${it.id}" ${allChecked?'checked':''}><span>${esc(it.name)}</span><span class="meta">${placeText(it)}</span></label>`}).join(''):'<div class="empty">選択した予定に荷物が登録されていません。</div>'}<div class="toolbar" style="margin-top:14px"><button id="resetChecks">選択した予定のチェックをリセット</button></div></section>`;
+ host.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{(itemPlanMap.get(el.dataset.check)||[]).forEach(pid=>{checks[pid]=checks[pid]||{};checks[pid][el.dataset.check]=el.checked});save()});
+ $('#resetChecks').onclick=()=>{plans.forEach(plan=>{checks[plan.id]=checks[plan.id]||{};items.forEach(it=>{if((itemPlanMap.get(it.id)||[]).includes(plan.id))delete checks[plan.id][it.id]})});save();renderPacking()};
+}
+$('#nav').onclick=e=>{let b=e.target.closest('button[data-page]');if(b){page=b.dataset.page;render()}};
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('monocheck_theme',document.body.classList.contains('dark')?'dark':'light')};
+if(localStorage.getItem('monocheck_theme')==='dark')document.body.classList.add('dark');
+render();
+document.getElementById('authForm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);document.getElementById('authMessage').textContent='ログイン中…';const {data,error}=await supabaseClient.auth.signInWithPassword({email:fd.get('email'),password:fd.get('password')});if(error)document.getElementById('authMessage').textContent='ログインできませんでした：'+error.message;else await acceptSession(data.session);};
+document.getElementById('signupBtn').onclick=async()=>{const f=document.getElementById('authForm');const email=f.elements.email.value,password=f.elements.password.value;if(!email||!password){document.getElementById('authMessage').textContent='メールアドレスと6文字以上のパスワードを入力してください。';return;}document.getElementById('authMessage').textContent='登録中…';const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)document.getElementById('authMessage').textContent='登録できませんでした：'+error.message;else if(data.session)await acceptSession(data.session);else document.getElementById('authMessage').textContent='確認メールを送信しました。メール内のリンクで確認後、ログインしてください。';};
+document.getElementById('accountBtn').onclick=async()=>{if(currentSession){if(confirm('ログアウトしますか？'))await supabaseClient.auth.signOut();}else showAuth(true);};
+initAuth();
+</script></body></html>
